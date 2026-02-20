@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-br" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>SaldoCerto - Painel</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.1.4/css/sb-admin-2.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,400,600,700,800" rel="stylesheet">
+
+    <style>
+        body { background-color: #f8f9fc; }
+        .main-container { max-width: 1000px; margin: 0 auto; padding: 30px 15px; }
+        .nav-custom { background: #fff; border-radius: 15px; padding: 10px 20px; margin-bottom: 30px; box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1); }
+        .nav-link-custom { font-weight: 700; color: #858796; margin-right: 20px; text-decoration: none; transition: 0.3s; }
+        .nav-link-custom:hover { color: #4e73df; }
+        .nav-link-custom.active { color: #4e73df; border-bottom: 2px solid #4e73df; }
+    </style>
+</head>
+
+<body>
+
+<div class="main-container">
+
+    <nav class="nav-custom d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center">
+            <span class="navbar-brand font-weight-bold text-primary mr-4">SALDOCERTO</span>
+        </div>
+
+        <div class="dropdown no-arrow">
+            <a class="nav-link-custom dropdown-toggle mr-0" th:href="@{/sair}" title="Sair do sistema">
+                <i class="fas fa-sign-out-alt"></i> Sair
+            </a>
+        </div>
+    </nav>

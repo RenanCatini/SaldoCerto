@@ -1,0 +1,63 @@
+<div th:replace="~{auth/shared/header}"></div>
+
+    <div class="col-xl-6 col-lg-7 col-md-9">
+
+        <div class="card o-hidden card-register shadow-lg my-5">
+            <div class="card-body p-0">
+                <div class="p-5">
+                    <div class="text-center mb-4">
+                        <a href="/" class="logo-register">
+                            <i class="fas fa-check-double mr-2"></i>SALDOCERTO
+                        </a>
+                        <p class="text-muted small">Crie sua conta rapidinho e assuma o controle.</p>
+                    </div>
+
+                    <form class="user" th:action="@{/registrar/criar}" method="post" th:object="${usuario}">
+                        
+                        <div class="form-group">
+                            <input type="text" class="form-control form-control-user" 
+                                id="nome" name="nome"
+                                placeholder="Seu nome" required>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="text" class="form-control form-control-user" 
+                                id="username" name="username"
+                                placeholder="Escolha um nome de usuário (para fazer login)" required>
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                <input type="password" class="form-control form-control-user"
+                                    id="senha" name="senha" 
+                                    placeholder="Senha" required>
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="password" class="form-control form-control-user" 
+                                    id="confirmaSenha" name="confirmaSenha"
+                                    placeholder="Repita a senha" required>
+                            </div>
+                        </div>
+
+                        <div th:if="${erro != null}" class="alert alert-danger mt-3" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span th:text="${erro}"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-user btn-block shadow">
+                            Criar minha conta agora
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="text-center">
+                        <a class="small font-weight-bold" th:href="@{/login}">Já tem conta? É só entrar!</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+<div th:replace="~{auth/shared/footer}"></div>        
