@@ -31,8 +31,10 @@
         </div>
 
         <div class="dropdown no-arrow">
-            <a class="nav-link-custom dropdown-toggle mr-0" th:href="@{/sair}" title="Sair do sistema">
-                <i class="fas fa-sign-out-alt"></i> Sair
-            </a>
+            <form th:action="@{/sair}" method="post">
+                <button type="submit" class="btn btn-link nav-link-custom" style="padding: 0; display: inline; border: none; background: none;">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                    </a>
+            </form>
         </div>
     </nav>

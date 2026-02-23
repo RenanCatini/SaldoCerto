@@ -12,7 +12,7 @@
                         <p class="text-muted small">Acesse sua conta para organizar o bolso hoje.</p>
                     </div>
 
-                    <form class="user" th:action="@{/login/autenticar}" method="post" th:object="${usuario}">
+                    <form class="user" th:action="@{/login}" method="post">
                         <div class="form-group">
                             <input type="text" class="form-control form-control-user"
                                 id="username" name="username"
@@ -20,20 +20,20 @@
                         </div>
                         <div class="form-group">
                             <input type="password" class="form-control form-control-user"
-                                id="senha" name="senha"
+                                id="senha" name="password"
                                 placeholder="Sua senha secreta">
                         </div>
                         
                         <div class="form-group">
                             <div class="custom-control custom-checkbox small">
-                                <input type="checkbox" class="custom-control-input" id="lembrar" name="lembrar">
+                                <input type="checkbox" class="custom-control-input" id="lembrar" name="remember-me">
                                 <label class="custom-control-label" for="lembrar">Lembrar de mim</label>
                             </div>
                         </div>
 
-                        <div th:if="${erro != null}" class="alert alert-danger mt-3" role="alert">
+                        <div th:if="${param.error}" class="alert alert-danger mt-3" role="alert">
                             <i class="fas fa-exclamation-triangle me-2"></i>
-                            <span th:text="${erro}"></span>
+                            <span>Usuário ou senha inválidos!</span>
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-user btn-block shadow">
@@ -45,9 +45,6 @@
                     
                     <div class="text-center">
                         <a class="small font-weight-bold" th:href="@{/registrar}">Ainda não tem conta? Crie uma agora!</a>
-                    </div>
-                    <div class="text-center mt-2">
-                        <a class="small text-muted" href="#">Esqueci minha senha</a>
                     </div>
                 </div>
             </div>

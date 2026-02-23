@@ -1,11 +1,10 @@
 package com.renancatini.SaldoCerto.controller;
 
 import com.renancatini.SaldoCerto.dto.TransacaoRegistroDTO;
+import com.renancatini.SaldoCerto.model.Usuario;
 import com.renancatini.SaldoCerto.service.AppService;
-import com.renancatini.SaldoCerto.service.CookieService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,23 +20,21 @@ public class AppController {
     AppService appService;
 
     @GetMapping("/dashboard")
-    private String dashboard(Model model, HttpServletRequest request){
-        Long idLogado = Long.parseLong(CookieService.getCookie(request, "usuarioId"));
+    public String dashboard(@AuthenticationPrincipal Usuario usuarioLogado, Model model){
         int mes = LocalDate.now().getMonthValue();
 
         model.addAttribute("mesAtual", appService.obterMesAtual());
-        model.addAttribute("saldo", appService.obtemSaldo(idLogado));
-        model.addAttribute("receita", appService.obtemReceita(idLogado));
-        model.addAttribute("despesa", appService.obtemDespesa(idLogado));
+        model.addAttribute("saldo", appService.obtemSaldo(usuarioLogado.getId()));
+        model.addAttribute("receita", appService.obtemReceita(usuarioLogado.getId()));
+        model.addAttribute("despesa", appService.obtemDespesa(usuarioLogado.getId()));
 
         return "app/dashboard";
     }
 
     @PostMapping("/dashboard/transacao/criar")
-    private String criar(TransacaoRegistroDTO transacaoRegistroDTO, HttpServletRequest request) {
+    public String criar(@AuthenticationPrincipal Usuario usuarioLogado, TransacaoRegistroDTO transacaoRegistroDTO) {
 
-        Long idLogado = Long.parseLong(CookieService.getCookie(request, "usuarioId"));
-        appService.registrarTransacao(transacaoRegistroDTO, idLogado);
+        appService.registrarTransacao(transacaoRegistroDTO, usuarioLogado.getId());
 
         return "redirect:/dashboard";
     }
@@ -45,31 +42,18 @@ public class AppController {
 
 
     @GetMapping("/extrato")
-    private String extrato(Model model, HttpServletRequest request) {
-        Long idLogado = Long.parseLong(CookieService.getCookie(request, "usuarioId"));
+    public String extrato(@AuthenticationPrincipal Usuario usuarioLogado, Model model) {
 
-        model.addAttribute("transacoes", appService.listaTransacoes(idLogado));
+        model.addAttribute("transacoes", appService.listaTransacoes(usuarioLogado.getId()));
 
         return "app/extrato";
     }
 
     @PostMapping("/extrato/{id}/excluir")
-    private String excluir(@PathVariable Long id) {
-        appService.apagar(id);
+    public String excluir(@PathVariable Long id, @AuthenticationPrincipal Usuario usuarioLogado) {
+        appService.apagar(id, usuarioLogado.getId());
 
         return "redirect:/extrato";
-    }
-
-
-
-
-    @GetMapping("/sair")
-    private String sair(HttpServletResponse response) {
-        CookieService.setCookie(response, "usuarioId", "", 0);
-        CookieService.setCookie(response, "nomeUsuario", "", 0);
-        CookieService.setCookie(response, "usernameUsuario", "", 0);
-
-        return "redirect:/";
     }
 
 }

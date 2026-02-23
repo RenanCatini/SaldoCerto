@@ -83,8 +83,10 @@ public class AppService {
         return listaExibicao;
     }
 
-    public void apagar(Long id) {
-        Transacao transacao = transacaoRepository.getReferenceById(id);
-        transacaoRepository.delete(transacao);
+    public void apagar(Long transacaoID, Long usuarioId) {
+        Transacao transacao = transacaoRepository.getReferenceById(transacaoID);
+
+        if(transacao.getUsuario().getId().equals(usuarioId))
+            transacaoRepository.delete(transacao);
     }
 }

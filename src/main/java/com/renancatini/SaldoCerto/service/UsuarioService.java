@@ -5,13 +5,22 @@ import com.renancatini.SaldoCerto.dto.UsuarioRegistroDTO;
 import com.renancatini.SaldoCerto.model.Usuario;
 import com.renancatini.SaldoCerto.repository.UsuarioRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
-public class UsuarioService {
+public class UsuarioService implements UserDetailsService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    @Lazy
+    private PasswordEncoder passwordEncoder;
 
     // Registrar novo usuario
     public String registrar(UsuarioRegistroDTO dto) {
@@ -36,7 +45,7 @@ public class UsuarioService {
         Usuario novoUsuario = new Usuario();
         novoUsuario.setNome(dto.nome());
         novoUsuario.setUsername(dto.username());
-        novoUsuario.setSenha(dto.senha());
+        novoUsuario.setPassword(passwordEncoder.encode(dto.senha()));   // Criptografa a senha
 
         try{
             usuarioRepository.save(novoUsuario);
@@ -46,10 +55,14 @@ public class UsuarioService {
         }
     }
 
-    public Usuario autenticar(UsuarioLoginDTO dto) {
-        return usuarioRepository.Login(dto.username(), dto.senha());
+    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
+
+        Usuario usuario = usuarioRepository.findByUsername(username);
+        if(usuario == null) {
+            throw new UsernameNotFoundException("Usuário não encontrado: " + username);
+        }
+
+        return usuario;
     }
-
-
 
 }

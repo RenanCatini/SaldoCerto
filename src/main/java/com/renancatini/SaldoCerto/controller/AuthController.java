@@ -1,16 +1,13 @@
 package com.renancatini.SaldoCerto.controller;
 
-import com.renancatini.SaldoCerto.dto.UsuarioLoginDTO;
 import com.renancatini.SaldoCerto.dto.UsuarioRegistroDTO;
-import com.renancatini.SaldoCerto.model.Usuario;
-import com.renancatini.SaldoCerto.service.CookieService;
 import com.renancatini.SaldoCerto.service.UsuarioService;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 // Controlador responsável por fazer a autenticação de login e registro
 
@@ -18,35 +15,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 public class AuthController {
 
     @Autowired
-    private UsuarioService usuarioService;
+    UsuarioService usuarioService;
 
     @GetMapping("/login")
-    public String login() {
-        return "auth/login";
-    }
-
-    @PostMapping("/login/autenticar")
-    public String autenticar(Model model, UsuarioLoginDTO usuarioLoginDTO, HttpServletResponse response) {
-
-        Usuario usuario = usuarioService.autenticar(usuarioLoginDTO);
-
-        if(usuario != null) {
-            int tempoLogado = 60 * 10;
-            if(usuarioLoginDTO.lembrar() != null) tempoLogado = 60*60*24*365; // 1 Ano de Cookie
-            CookieService.setCookie(response, "usuarioId", String.valueOf(usuario.getId()), tempoLogado);
-            String primeiroNome = usuario.getNome().split(" ")[0];
-            CookieService.setCookie(response, "nomeUsuario", primeiroNome, tempoLogado);
-            CookieService.setCookie(response, "usernameUsuario", usuario.getUsername(), tempoLogado);
-
-            return "redirect:/dashboard";
+    public String login(String error, Model model) {
+        if (error != null) {
+            model.addAttribute("erro", "Usuário ou senha inválidos!");
         }
-
-
-        model.addAttribute("erro", "Usuário ou senha inválidos!");
         return "auth/login";
     }
-
-
 
     @GetMapping("/registrar")
     public String registrar() {
@@ -54,15 +31,15 @@ public class AuthController {
     }
 
     @PostMapping("/registrar/criar")
-    public String registrar(UsuarioRegistroDTO usuarioRegistroDTO, Model model) {
-
+    public String registrar(UsuarioRegistroDTO usuarioRegistroDTO, RedirectAttributes attributes) {
         String erro = usuarioService.registrar(usuarioRegistroDTO);
 
-        if(erro != null) {
-            model.addAttribute("erro", erro);
-            return "auth/registrar";
+        if (erro != null) {
+            attributes.addFlashAttribute("erro", erro);
+            return "redirect:/registrar";
         }
 
+        attributes.addFlashAttribute("sucesso", "Cadastro realizado! Agora você já pode entrar.");
         return "redirect:/login";
     }
 

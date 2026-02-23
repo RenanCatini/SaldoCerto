@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
-    @Query("SELECT u FROM Usuario u WHERE u.username = :username AND u.senha = :senha")
-    Usuario Login(String username, String senha);
+    @Query("SELECT u FROM Usuario u WHERE u.username = :username")
+    Usuario findByUsername(String username);
 }
