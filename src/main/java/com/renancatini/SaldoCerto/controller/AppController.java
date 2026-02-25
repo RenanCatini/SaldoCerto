@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -30,7 +29,7 @@ public class AppController {
         }
 
         model.addAttribute("mesAtual", appService.exibirMesEAno(mes));
-        model.addAttribute("saldo", appService.obtemSaldo(usuarioLogado.getId(), mes));
+        model.addAttribute("saldo", appService.obtemSaldoDoMes(usuarioLogado.getId(), mes));
         model.addAttribute("receita", appService.obtemReceita(usuarioLogado.getId(), mes));
         model.addAttribute("despesa", appService.obtemDespesa(usuarioLogado.getId(), mes));
 

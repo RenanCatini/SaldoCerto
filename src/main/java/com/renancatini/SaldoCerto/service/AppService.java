@@ -14,6 +14,8 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
+import java.time.temporal.TemporalAdjuster;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -37,7 +39,7 @@ public class AppService {
         String nomeMes = data.getMonth().getDisplayName(TextStyle.FULL, new Locale("pt", "BR"));
         nomeMes = nomeMes.substring(0, 1).toUpperCase() + nomeMes.substring(1);
 
-        return nomeMes + "de" + data.getYear();
+        return nomeMes + " de " + data.getYear();
     }
 
     public String obterMesAnoAtual() {
@@ -60,20 +62,25 @@ public class AppService {
         transacaoRepository.save(transacao);
     }
 
-    public BigDecimal obtemSaldo(Long idUsuario, String mesEAno) {
+    public BigDecimal obtemSaldoDoMes(Long idUsuario, String mesEAno) {
         return obtemReceita(idUsuario, mesEAno).subtract(obtemDespesa(idUsuario, mesEAno));
     }
 
     public BigDecimal obtemReceita(Long idUsuario, String mesEAno) {
         LocalDate dataLimite = converteData(mesEAno);
-        BigDecimal receita = transacaoRepository.ObtemReceita(idUsuario, dataLimite);
+        LocalDate dataInicio = dataLimite.with(TemporalAdjusters.firstDayOfMonth());
+
+        BigDecimal receita = transacaoRepository.ObtemReceita(idUsuario, dataInicio, dataLimite);
 
         return receita == null ? BigDecimal.ZERO : receita;
     }
 
     public BigDecimal obtemDespesa(Long idUsuario, String mesEAno) {
         LocalDate dataLimite = converteData(mesEAno);
-        BigDecimal despesa = transacaoRepository.ObtemDespesa(idUsuario, dataLimite);
+        LocalDate dataInicio = dataLimite.with(TemporalAdjusters.firstDayOfMonth());
+
+
+        BigDecimal despesa = transacaoRepository.ObtemDespesa(idUsuario, dataInicio, dataLimite);
 
         return despesa == null ? BigDecimal.ZERO : despesa;
     }
