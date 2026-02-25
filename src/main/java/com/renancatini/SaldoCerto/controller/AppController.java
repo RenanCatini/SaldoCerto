@@ -10,8 +10,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Controller
 public class AppController {
@@ -19,14 +21,20 @@ public class AppController {
     @Autowired
     AppService appService;
 
-    @GetMapping("/dashboard")
-    public String dashboard(@AuthenticationPrincipal Usuario usuarioLogado, Model model){
-        int mes = LocalDate.now().getMonthValue();
+    @GetMapping({"/dashboard", "/dashboard/{mesEscolhido}"})
+    public String dashboard(@AuthenticationPrincipal Usuario usuarioLogado, @RequestParam(value = "mes", required = false) String mes, Model model){
+        List<String> meses = appService.buscarMesesComTrasacoes(usuarioLogado.getId());
 
-        model.addAttribute("mesAtual", appService.obterMesAtual());
-        model.addAttribute("saldo", appService.obtemSaldo(usuarioLogado.getId()));
-        model.addAttribute("receita", appService.obtemReceita(usuarioLogado.getId()));
-        model.addAttribute("despesa", appService.obtemDespesa(usuarioLogado.getId()));
+        if (mes == null || mes.isEmpty()) {
+            mes = appService.obterMesAnoAtual();
+        }
+
+        model.addAttribute("mesAtual", appService.exibirMesEAno(mes));
+        model.addAttribute("saldo", appService.obtemSaldo(usuarioLogado.getId(), mes));
+        model.addAttribute("receita", appService.obtemReceita(usuarioLogado.getId(), mes));
+        model.addAttribute("despesa", appService.obtemDespesa(usuarioLogado.getId(), mes));
+
+        model.addAttribute("meses", meses);
 
         return "app/dashboard";
     }
@@ -38,7 +46,6 @@ public class AppController {
 
         return "redirect:/dashboard";
     }
-
 
 
     @GetMapping("/extrato")

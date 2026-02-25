@@ -11,8 +11,15 @@
                     <i class="fas fa-chevron-down fa-lg"></i>
                 </a>
 
+                <!-- /relatorio/{nome}(nome=${mes}) -->
+
                 <div class="dropdown-menu animated--fade-in">
-                    <a class="dropdown-item" href="#">Outros meses...</a>
+                     <a th:each="mes : ${meses}" 
+                        class="dropdown-item" 
+                        th:href="@{/dashboard(mes=${mes})}"  
+                        th:text="${mes}">
+                        Nome do Mês
+                    </a>    
                 </div>
             </div>
 

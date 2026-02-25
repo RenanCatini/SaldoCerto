@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.List;
@@ -28,9 +30,21 @@ public class AppService {
     @Autowired
     CategoriaRepository categoriaRepository;
 
-    public String obterMesAtual() {
-        String mesAtual = LocalDate.now().getMonth().getDisplayName(TextStyle.FULL, new Locale("pt", "BR"));
-        return mesAtual.substring(0, 1).toUpperCase() + mesAtual.substring(1);
+    public String exibirMesEAno(String mesEAno) {
+        DateTimeFormatter formatadorEntrada = DateTimeFormatter.ofPattern("MM/yyyy");
+        YearMonth data = YearMonth.parse(mesEAno, formatadorEntrada);
+
+        String nomeMes = data.getMonth().getDisplayName(TextStyle.FULL, new Locale("pt", "BR"));
+        nomeMes = nomeMes.substring(0, 1).toUpperCase() + nomeMes.substring(1);
+
+        return nomeMes + "de" + data.getYear();
+    }
+
+    public String obterMesAnoAtual() {
+        LocalDate hoje = LocalDate.now();
+        DateTimeFormatter formatador = DateTimeFormatter.ofPattern("MM/yyyy");
+
+        return hoje.format(formatador);
     }
 
     public void registrarTransacao(TransacaoRegistroDTO dto, Long idUsuario) {
@@ -46,17 +60,21 @@ public class AppService {
         transacaoRepository.save(transacao);
     }
 
-    public BigDecimal obtemSaldo(Long idUsuario) {
-        return obtemReceita(idUsuario).subtract(obtemDespesa(idUsuario));
+    public BigDecimal obtemSaldo(Long idUsuario, String mesEAno) {
+        return obtemReceita(idUsuario, mesEAno).subtract(obtemDespesa(idUsuario, mesEAno));
     }
 
-    public BigDecimal obtemReceita(Long idUsuario) {
-        BigDecimal receita = transacaoRepository.ObtemReceita(idUsuario);
+    public BigDecimal obtemReceita(Long idUsuario, String mesEAno) {
+        LocalDate dataLimite = converteData(mesEAno);
+        BigDecimal receita = transacaoRepository.ObtemReceita(idUsuario, dataLimite);
+
         return receita == null ? BigDecimal.ZERO : receita;
     }
 
-    public BigDecimal obtemDespesa(Long idUsuario) {
-        BigDecimal despesa = transacaoRepository.ObtemDespesa(idUsuario);
+    public BigDecimal obtemDespesa(Long idUsuario, String mesEAno) {
+        LocalDate dataLimite = converteData(mesEAno);
+        BigDecimal despesa = transacaoRepository.ObtemDespesa(idUsuario, dataLimite);
+
         return despesa == null ? BigDecimal.ZERO : despesa;
     }
 
@@ -89,4 +107,16 @@ public class AppService {
         if(transacao.getUsuario().getId().equals(usuarioId))
             transacaoRepository.delete(transacao);
     }
+
+    public List<String> buscarMesesComTrasacoes(Long usuarioId) {
+        return transacaoRepository.findAllMonths(usuarioId);
+    }
+
+    public LocalDate converteData(String dataEntrada) {
+        DateTimeFormatter formatador = DateTimeFormatter.ofPattern("MM/yyyy");
+        YearMonth anoMes = YearMonth.parse(dataEntrada, formatador);
+
+        return anoMes.atEndOfMonth();
+    }
+
 }
